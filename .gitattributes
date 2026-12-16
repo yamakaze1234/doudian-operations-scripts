@@ -1,0 +1,12 @@
+# 保持安装脚本与上游校验值一致，并固定构建所用源码的换行。
+*.user.js -text
+价格调整自动化/src/adapter.js text eol=crlf
+价格调整自动化/src/browser.js text eol=crlf
+价格调整自动化/src/core.js text eol=crlf
+价格调整自动化/src/panel.js text eol=crlf
+价格调整自动化/src/runner.js text eol=crlf
+库存调整自动化/src/adapter.js text eol=crlf
+库存调整自动化/src/browser.js text eol=lf
+库存调整自动化/src/core.js text eol=lf
+库存调整自动化/src/panel.js text eol=crlf
+库存调整自动化/src/runner.js text eol=crlf

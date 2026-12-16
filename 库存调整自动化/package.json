@@ -1,6 +1,6 @@
 {
   "name": "douyin-stock-zero",
-  "version": "0.2.3",
+  "version": "0.4.2",
   "private": true,
   "scripts": {
     "test": "node --test tests/*.test.cjs",
