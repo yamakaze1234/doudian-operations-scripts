@@ -1,6 +1,6 @@
 {
   "name": "douyin-price-adjust",
-  "version": "0.1.2",
+  "version": "0.2.5",
   "private": true,
   "scripts": {
     "test": "node --test tests/*.test.cjs",

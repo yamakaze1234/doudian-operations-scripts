@@ -65,3 +65,16 @@ test('纯现货当前库存与改后库存不一致时拒绝预检，防止覆�
   const inputs=root.querySelectorAll('[data-kora="修改后库存"]');inputs[0].value='4';inputs[1].value='6';
   assert.throws(()=>A.read(root,spu),/未保存/);d.window.close();
 });
+
+test('预售按数值选择最长天数，只增加目标档位并拒绝越界和档位变化',async()=>{
+ const d=fixture(),root=d.window.document.querySelector('.auxo-drawer-body');try{
+ root.querySelector('td:nth-child(4) div').firstChild.textContent='15天内';
+ const before=A.read(root,spu),row=before.rows[0];assert.equal(A.longestPresale(row).label,'15天内');
+ const targets=[{skuId:row.skuId,quantity:4,presale:'15天内'}];let events=0;root.addEventListener('input',()=>events++);
+ await assert.rejects(()=>A.add(root,spu,[{...targets[0],quantity:10000000}],before));assert.equal(events,0);
+ await A.add(root,spu,targets,before);const after=A.read(root,spu,{staged:true});assert.equal(events,1);assert.equal(after.rows[0].stock,5);assert.deepEqual(after.rows[0].presale,[{label:'15天内',value:6},{label:'5天内',value:1}]);assert.deepEqual(after.rows[1],before.rows[1]);
+ assert.throws(()=>A.assertAdded(before,{...after,rows:before.rows},targets));
+ assert.throws(()=>A.addition(before,[{...targets[0],presale:'5天内'}]),/档位/);
+ assert.throws(()=>A.longestPresale({presale:[]}),/无预售/);
+ }finally{d.window.close();}
+});
