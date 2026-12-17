@@ -1,13 +1,11 @@
 // ==UserScript==
 // @name         抖店规格图快速删除
 // @namespace    local.doudian.spec-image-cleaner
-// @version      1.4.1
+// @version      1.4.2
 // @description  按配置编号智能替换规格图，支持文件夹及多选图片，保留批量上传和删除，备份并重建商品 SKU，核对新 SKUID。提交商品由用户操作。
 // @match        https://fxg.jinritemai.com/ffa/g/create*
 // @run-at       document-idle
 // @grant        none
-// @sandbox      raw
-// @inject-into  page
 // @noframes
 // @license      MIT
 // ==/UserScript==
@@ -15,7 +13,7 @@
 (function install(skuTask) {
   'use strict';
   const KEY = 'ddSpecImageCleaner';
-  const VERSION = '1.4.1';
+  const VERSION = '1.4.2';
   // 旧版先在同一窗口启动时仍需接管删除入口，避免复用旧版确认框。
   if (!skuTask && window[KEY] && !/^1\.(?:[012]\.\d+|3\.[0123]|4\.0(?:-beta\.[12])?)$/.test(window[KEY].version)) return;
   const GROUP = '[id^="skuValue-"]';
