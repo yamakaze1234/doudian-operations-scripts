@@ -1,21 +1,23 @@
 // ==UserScript==
 // @name         抖店规格图快速删除
 // @namespace    local.doudian.spec-image-cleaner
-// @version      1.4.0
+// @version      1.4.1
 // @description  按配置编号智能替换规格图，支持文件夹及多选图片，保留批量上传和删除，备份并重建商品 SKU，核对新 SKUID。提交商品由用户操作。
 // @match        https://fxg.jinritemai.com/ffa/g/create*
 // @run-at       document-idle
 // @grant        none
+// @sandbox      raw
+// @inject-into  page
 // @noframes
 // @license      MIT
 // ==/UserScript==
 
-(() => {
+(function install(skuTask) {
   'use strict';
   const KEY = 'ddSpecImageCleaner';
-  const VERSION = '1.4.0';
+  const VERSION = '1.4.1';
   // 旧版先在同一窗口启动时仍需接管删除入口，避免复用旧版确认框。
-  if (window[KEY] && !/^1\.(?:[012]\.\d+|3\.[0123]|4\.0-beta\.[12])$/.test(window[KEY].version)) return;
+  if (!skuTask && window[KEY] && !/^1\.(?:[012]\.\d+|3\.[0123]|4\.0(?:-beta\.[12])?)$/.test(window[KEY].version)) return;
   const GROUP = '[id^="skuValue-"]';
   const WRAPPER = '[class*="styles-module_imgWrapper"]';
   const HEADER = '[class*="style_skuNameBox"]';
@@ -131,7 +133,7 @@
     #ddsic-dialog .ddsic-file:empty{display:none}
     #ddsic-toast{position:fixed;z-index:2147483647;top:84px;left:50%;transform:translateX(-50%);max-width:calc(100vw - 32px);background:#fff;border:1px solid #e4e7ec;box-shadow:0 4px 24px #0002;padding:10px 18px;border-radius:8px;color:#333;font:13px/1.6 "Microsoft YaHei",sans-serif;white-space:pre-line}
   `;
-  (document.head || document.documentElement).append(style);
+  if (!skuTask) (document.head || document.documentElement).append(style);
 
   function toast(message) {
     document.getElementById('ddsic-toast')?.remove();
@@ -1229,15 +1231,37 @@
     }
   }
 
+  // 部分管理器仍将脚本隔离。只在点击后临时运行同一份 SKU 流程，
+  // 让表单查找、二次校验和回填持有同一网页中的 React 节点，不跨环境复制表单。
+  function runPageSkuUpdate(productId) {
+    const script = document.createElement('script');
+    const done = new Promise(resolve => script.addEventListener('ddsic-done', resolve, { once: true }));
+    try {
+      script.textContent = `(${install.toString()})({ script: document.currentScript, productId: '${productId}' });`;
+      document.head.append(script);
+      if (script.dataset.started === 'yes') return done;
+    } catch { /* 网页禁止执行时保持表单不变。 */ }
+    finally { script.remove(); }
+    toast('无法在网页中读取规格表单，请检查脚本管理器的网页执行权限后刷新。');
+  }
+
   async function runSkuUpdate() {
     if (busy) return;
+    const startUrl = location.href;
     const productId = savedId(skuProduct());
     if (!productId) { toast('请从商品管理打开已发布商品的编辑页。'); return; }
     busy = true;
     refresh();
     try {
+      // 在申请商品锁之前切换环境，避免重复申请同一把锁。
+      if (!skuTask && ![...document.querySelectorAll(GROUP)].some(group =>
+        Object.getOwnPropertyNames(group).some(key => key.startsWith('__reactFiber$')))) {
+        await runPageSkuUpdate(productId);
+        return;
+      }
       if (navigator.locks) {
         await navigator.locks.request(skuKey(productId), { ifAvailable: true }, lock => {
+          if (location.href !== startUrl) return toast('编辑页已切换，请重新点击批量更新SKU。');
           if (lock) return updateSkus(productId);
           toast('此商品正在另一个标签页处理。');
         });
@@ -1248,7 +1272,17 @@
     }
   }
 
+  // 临时任务不挂工具栏或全局监听，只向原脚本通知结束。
+  if (skuTask) {
+    const { script, productId } = skuTask;
+    if (skuProduct() !== productId) return;
+    script.dataset.started = 'yes';
+    runSkuUpdate().finally(() => script.dispatchEvent(new Event('ddsic-done')));
+    return;
+  }
+
   function refresh() {
+    if (skuTask) return;
     const activeHosts = new Set();
     const isProductEditor = !!savedId(skuProduct());
     for (const group of document.querySelectorAll(GROUP)) {
@@ -1316,8 +1350,11 @@
       deleteButton.title = isLocked ? '平台已锁定规格图，当前无法删除' : count ? `删除「${name(group)}」中勾选的规格图` : '当前规格组没有图片';
       let updateButton = host.querySelector('.ddsic-update');
       if (isProductEditor && activeHosts.size === 1) {
-        if (!updateButton) {
+        // 旧版可能在另一个隔离环境里绑定了点击事件，覆盖 onclick 无法解除它。
+        if (updateButton?.dataset.version !== VERSION) {
+          updateButton?.remove();
           updateButton = document.createElement('button');
+          updateButton.dataset.version = VERSION;
           updateButton.type = 'button';
           updateButton.className = 'ddsic-update';
           updateButton.textContent = SKU_NOTE;
