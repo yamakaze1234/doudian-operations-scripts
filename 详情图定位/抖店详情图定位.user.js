@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         抖店详情图定位 · 工作台接入
 // @namespace    local.doudian.detailmap
-// @version      0.3.7
+// @version      0.3.8
 // @description  只读核对规格与详情图，双向核验登录账号与工作台版本后回传工作台或本地导出
 // @match        https://fxg.jinritemai.com/ffa/*
 // @run-at       document-idle
@@ -16,7 +16,7 @@
   'use strict';
   const SCRIPT_ID = 'doudian.detail-map';
   const SCRIPT_NAME = '抖店详情图定位';
-  const SCRIPT_VERSION = '0.3.7';
+  const SCRIPT_VERSION = '0.3.8';
   const MIN_WORKBENCH_VERSION = '0.2.90';
   const BRIDGE_PROTOCOL_VERSION = 2;
   const hostId = 'dd-detail-map-trial-020';
@@ -66,7 +66,7 @@
     const names = [...new Set(titles.flatMap(e => [plain(e.title), plain(e.textContent)]).filter(Boolean))];
     const shop = titles.length ? one(names) :
       value('[data-shop-name],header [class*="shopName"],[class*="shop-name"],[class*="shopName-"]');
-    // 业务约定用上市时间存放 SPU。保留输入框原字符串，隐藏副本冲突或字段为空时不猜值。
+    // 上市时间字段仅供参考，实际核对以页面链接商品 ID 为准。保留输入框原字符串，隐藏副本冲突或字段为空时不猜值。
     const inputs = all(document,'[attr-field-id="上市时间"] input');
     const shown = inputs.filter(visible);
     const fields = shown.length ? shown : inputs;
@@ -233,14 +233,25 @@ details{margin:8px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:
 #grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;max-height:31vh;overflow:auto;margin:8px 0}
 #grid button{position:relative;padding:3px;font-size:12px;overflow:hidden;line-height:1.35}#grid button.selected{box-shadow:inset 0 0 0 2px #fff,0 0 0 2px #6431ac}#grid button.fixed.selected{box-shadow:inset 0 0 0 2px #fff,0 0 0 2px #92400e}#grid button.pulse{animation:ddpulse .75s ease 2}@keyframes ddpulse{0%,100%{transform:scale(1)}50%{transform:scale(.96)}}
 #grid .tag{position:absolute;top:4px;right:4px;padding:1px 5px;border-radius:999px;font-size:10px;line-height:1.3;font-weight:700;background:#fff;color:#542297;border:1px solid #532693}
-#grid button.fixed .tag{color:#92400e;border-color:#92400e}#grid .cap{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#grid button.fixed .tag{color:#92400e;border-color:#92400e}
+#grid .gap-pin{position:absolute;top:4px;left:4px;padding:1px 5px;border-radius:999px;font-size:10px;line-height:1.3;font-weight:700;background:#fff;color:#7c4500;border:1px solid #b45309;cursor:pointer}
+#grid .gap-pin.is-gap{background:#92400e;color:#fff;border-color:#78350f}
+#grid .cap{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 img{display:block;width:100%;height:72px;object-fit:contain;background:#f1f4f8;margin-bottom:3px}
-.a,#preview{background:#1966ff;border-color:#1555c4;color:#fff}.b{background:#007669;border-color:#006455;color:#fff}.gap{background:#ffe5ad;border-color:#e5bd6c;color:#7c4500}
+.band-0,#preview{background:#1966ff;border-color:#1555c4;color:#fff}.gap{background:#ffe5ad;border-color:#e5bd6c;color:#7c4500}
+#count-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px;padding:6px 8px;background:#f7f9fc;border:1px solid #dce3ef;border-radius:8px}
+.cnt-dot{width:8px;height:8px;border-radius:999px;background:#1966ff;flex:0 0 auto}
+.cnt-label{font-size:12px;font-weight:600;color:#182438}
+#total-count{width:60px;padding:3px 6px;font-size:13px;font-weight:600;text-align:center;background:#fff;color:#182438}
+.cnt-unit{font-size:12px;color:#58677d}
+#gap-summary{font-size:12px;font-weight:600;color:#7c4500;background:#ffe5ad;border:1px solid #e5bd6c;border-radius:999px;padding:2px 8px}
+#clear-gaps{padding:2px 8px;font-size:12px;background:#fff;border-color:#cbd5e1;color:#182438;margin-left:auto}
 #note{color:#9b4600}textarea{width:100%;height:105px;white-space:pre}
 footer{position:sticky;bottom:-12px;margin:0;background:#fff;padding:10px 0;border-top:1px solid #e4e7ec}footer button{flex:1}
 #review{background:#f2f6fc;padding:9px;border-radius:6px}
 #sync-info{flex:1;overflow-wrap:anywhere;font-size:12px;color:#58677d}#sync-info.good{background:#e0f8ec;color:#075338;border:1px solid #b9ecd2;padding:5px 7px;border-radius:6px}
-#skip,#empty{background:#fff7e6;border-color:#e5bd6c;color:#7c4500}#skip b{background:#b42c20;color:#fff}
+#skip,#empty,#gap-btn{background:#fff7e6;border-color:#e5bd6c;color:#7c4500}#skip b{background:#b42c20;color:#fff}
+#gap-btn b{background:#92400e;color:#fff}#gap-btn[aria-pressed=true]{background:#92400e;border-color:#78350f;color:#fff}#gap-btn[aria-pressed=true] b{background:#fff;color:#7c4500}
 .fixed{background:#b45309;border-color:#92400e;color:#fff}
 #bind{background:#f4ecff;border-color:#cfb5f5;color:#542297}#bind b{background:#6431ac;color:#fff}
 #bind[aria-pressed=true],.custom{background:#6431ac;border-color:#532693;color:#fff}#bind[aria-pressed=true] b{background:#fff;color:#542297}
@@ -268,14 +279,14 @@ select{width:100%;padding:5px 8px;margin:2px 0;color:#182438;background:#fff}
 <main hidden>
 <header><strong>详情图定位</strong><b>本地测试 · 只读</b><button id="side">换边</button><button id="close">收起</button></header>
 <div id="pid"></div>
-<div class="line"><input id="shop" placeholder="店铺全名（必填）" aria-label="店铺"><input id="spu" placeholder="上市时间为空" aria-label="SPU"></div>
+<div class="line"><input id="shop" placeholder="店铺全名（必填）" aria-label="店铺"><input id="spu" placeholder="上市时间（仅供参考，按链接 ID 核对）" aria-label="上市时间（仅供参考）"></div>
 <div class="line"><span id="sync-info"></span><button id="refresh">刷新同步</button></div>
 <details><summary id="stats"></summary><pre id="list"></pre></details>
 <div class="line"><button id="scan">重新读取</button><button id="restore">读取已存定位</button></div>
-<div class="line"><button id="skip">跳过配置 <b id="skip-num">0</b></button><button id="bind">手工绑定 <b id="bind-num">0</b></button></div>
+<div class="line"><button id="skip">跳过配置 <b id="skip-num">0</b></button><button id="gap-btn" aria-pressed="false">标间隔图 <b id="gap-num">0</b></button><button id="bind" aria-pressed="false">手工绑定 <b id="bind-num">0</b></button></div>
 <section id="skips" hidden><div class="line"><button id="empty" type="button">跳过无 SKU 升级包</button><button id="clear" type="button">清空</button><button id="done" type="button">完成</button></div><small id="skip-tip">「跳过配置」用于工作台多出、抖店无图的项（后续配置会顺位前移）；若抖店有这张图只是不想换，请用「手工绑定 → 固定保护」。</small><div id="options"></div></section>
-<small id="hint">滚动装修区加载全部图片，核对顺序后点选首张配置图。</small>
-<div class="line">一版<input id="a" type="number" min="1" value="1" style="width:68px">张　 二版<input id="b" type="number" min="0" value="0" style="width:68px">张（0 为单版）</div>
+<small id="hint">滚动装修区加载全部图片，点选首张配置图；中间有分隔图可点「标间隔图」或缩略图角标跳过，后续自动顺移。</small>
+<div id="count-bar" role="group" aria-label="配置图数量"><span class="cnt-dot" aria-hidden="true"></span><label class="cnt-label" for="total-count">配置图</label><input id="total-count" type="number" min="1" aria-label="配置图总张数"><span class="cnt-unit">张</span><span id="gap-summary" hidden></span><button id="clear-gaps" type="button" hidden>清除间隔</button></div>
 <strong id="origin"></strong><div id="grid"></div>
 <section id="changes" hidden><div class="chg-head"><strong id="chg-title"></strong><button id="clear-binds" type="button">全部恢复顺位</button></div><div id="chg-list"></div><small id="chg-empty" hidden>暂未改动，点击上方任意缩略图可指定配置或设为固定保护</small></section>
 <section id="editor" hidden><div class="ed-head"><strong id="slot"></strong><button id="auto" type="button">恢复顺位</button><button id="close-ed" type="button">收起</button></div><select id="choice" aria-label="绑定配置"></select><small id="ed-hint">切换选项即实时生效，缩略图与已改动清单同步更新。</small></section>
@@ -287,8 +298,171 @@ select{width:100%;padding:5px 8px;margin:2px 0;color:#182438;background:#fff}
 </main>`;
   const panel = ui.querySelector('main');
   let base, info, raw, images, start, manual, pending, timer, route = product();
+  let gapPositions = new Set(), gapMode = false;
   const say = s => $('note').textContent = s;
   const json = JSON.stringify;
+  function normalizeLayoutBands(rawBands) {
+    if (!Array.isArray(rawBands) || !rawBands.length) return null;
+    const out = [];
+    for (let i = 0; i < rawBands.length; i++) {
+      const item = rawBands[i];
+      if (!item || typeof item !== 'object') return null;
+      const count = item.count;
+      const gapAfter = item.gapAfter ?? 0;
+      if (!Number.isSafeInteger(count) || count < 1) return null;
+      if (!Number.isSafeInteger(gapAfter) || gapAfter < 0) return null;
+      out.push({ count, gapAfter: i < rawBands.length - 1 ? gapAfter : 0 });
+    }
+    return out;
+  }
+  function bandsFromLegacyCounts(counts) {
+    if (!Array.isArray(counts) || counts.length < 1) return null;
+    if (counts.length === 2 && counts.every(Number.isSafeInteger) && counts[0] > 0 && counts[1] >= 0) {
+      return counts[1] > 0
+        ? [{ count: counts[0], gapAfter: 1 }, { count: counts[1], gapAfter: 0 }]
+        : [{ count: counts[0], gapAfter: 0 }];
+    }
+    if (counts.every(n => Number.isSafeInteger(n) && n >= 0)) {
+      const pos = counts.filter(n => n > 0);
+      if (pos.length) return pos.map((count, i) => ({ count, gapAfter: i < pos.length - 1 ? 1 : 0 }));
+    }
+    return null;
+  }
+  function gapsFromBands(startPos, layoutBands) {
+    const gaps = new Set();
+    if (!startPos || !Array.isArray(layoutBands) || !layoutBands.length) return gaps;
+    let pos = startPos;
+    for (let i = 0; i < layoutBands.length; i++) {
+      const b = layoutBands[i];
+      pos += b.count;
+      if (i < layoutBands.length - 1 && b.gapAfter > 0) {
+        for (let g = 0; g < b.gapAfter; g++, pos++) gaps.add(pos);
+      }
+    }
+    return gaps;
+  }
+  function restoreTotalAndGaps(saved, startPos) {
+    const normBands = normalizeLayoutBands(saved?.layoutBands);
+    const legacyBands = normBands ? null : bandsFromLegacyCounts(saved?.counts);
+    const bands = normBands || legacyBands;
+    const detailGaps = Array.isArray(saved?.detail)
+      ? new Set(saved.detail.filter(x => x.role === 'gap' && Number.isSafeInteger(x.position) && (!startPos || x.position > startPos)).map(x => x.position))
+      : null;
+    const total = bands
+      ? bands.reduce((s, b) => s + b.count, 0)
+      : Array.isArray(saved?.detail)
+        ? saved.detail.filter(x => x.number != null).length
+        : 0;
+    if (!total) return null;
+    const gaps = normBands
+      ? gapsFromBands(startPos, normBands)
+      : legacyBands && legacyBands.some(b => b.gapAfter > 0)
+        ? gapsFromBands(startPos, legacyBands)
+        : detailGaps && detailGaps.size
+          ? detailGaps
+          : new Set();
+    return { total, gaps };
+  }
+  function setTotalCount(n) {
+    $('total-count').value = String(Math.max(1, Number.isSafeInteger(n) ? n : 1));
+  }
+  function readTotalCount() {
+    const s = String($('total-count').value ?? '').trim();
+    if (!/^\d+$/.test(s)) throw Error('配置图数量须为正整数');
+    const n = Number(s);
+    if (!Number.isSafeInteger(n) || n < 1) throw Error('配置图数量须为正整数');
+    return n;
+  }
+  function computeLayout(startPos, count, gapsSet, imgLen) {
+    if (!startPos) throw Error('请选择首张配置图');
+    if (!Number.isSafeInteger(count) || count < 1) throw Error('配置图数量须为正整数');
+    const slots = [];
+    const usedGaps = [];
+    let pos = startPos, placed = 0;
+    while (placed < count) {
+      if (pos > imgLen) throw Error('配置图越界，请调整首图、数量或间隔图');
+      if (pos > startPos && gapsSet.has(pos)) {
+        slots.push({ pos, role: 'gap', number: null });
+        usedGaps.push(pos);
+      } else {
+        placed++;
+        slots.push({ pos, role: 'v1', number: placed });
+      }
+      pos++;
+    }
+    const layoutBands = [];
+    let curCount = 0, curGap = 0;
+    for (const s of slots) {
+      if (s.role === 'v1') {
+        if (curGap > 0) {
+          layoutBands.push({ count: curCount, gapAfter: curGap });
+          curCount = 1;
+          curGap = 0;
+        } else {
+          curCount++;
+        }
+      } else {
+        curGap++;
+      }
+    }
+    if (curCount > 0) layoutBands.push({ count: curCount, gapAfter: 0 });
+    return { slots, layoutBands, usedGaps, endPos: pos - 1 };
+  }
+  function pruneGaps() {
+    if (!start) { gapPositions.clear(); return; }
+    for (const p of [...gapPositions]) if (p <= start || p > (images?.length || 0)) gapPositions.delete(p);
+    try {
+      const layout = computeLayout(start, readTotalCount(), gapPositions, images.length);
+      gapPositions = new Set(layout.usedGaps);
+    } catch {}
+  }
+  function updateGapUI(activeCount) {
+    const n = typeof activeCount === 'number' ? activeCount : gapPositions.size;
+    $('gap-num').textContent = String(n);
+    $('gap-btn').setAttribute('aria-pressed', String(gapMode));
+    $('gap-summary').hidden = !n;
+    $('gap-summary').textContent = n ? ('含 ' + n + ' 张间隔图') : '';
+    $('clear-gaps').hidden = !n;
+  }
+  function toggleGap(position) {
+    if (!start) return say('请先点选首张配置图，再标记间隔图');
+    if (position <= start) return say('间隔图须在首图（第 ' + start + ' 张）之后');
+    if (gapPositions.has(position)) {
+      gapPositions.delete(position);
+      if (synced) handSettings = true;
+      paint('已取消第 ' + position + ' 张间隔原图，后续配置已自动前移');
+      return;
+    }
+    if (bindings.some(b => b.position === position)) return say('第 ' + position + ' 张已有手工绑定或固定保护，请先恢复顺位');
+    try {
+      const cur = computeLayout(start, readTotalCount(), gapPositions, images.length);
+      if (position > cur.endPos) return say('仅可标记配置图范围内的分隔图（当前第 ' + (start + 1) + '–' + cur.endPos + ' 张）');
+    } catch {}
+    gapPositions.add(position);
+    if (synced) handSettings = true;
+    try {
+      computeLayout(start, readTotalCount(), gapPositions, images.length);
+      paint('已将第 ' + position + ' 张标为间隔原图，后续配置已自动顺移');
+    } catch { paint(); }
+  }
+  $('total-count').oninput = () => { handCounts = true; paint(); };
+  $('gap-btn').onclick = () => {
+    if (!gapMode && !start) return say('请先点选首张配置图，再标记间隔图');
+    gapMode = !gapMode;
+    if (gapMode) {
+      editing = false; slot = 0;
+      $('editor').hidden = $('skips').hidden = true;
+    }
+    badges(); markSelected(); renderChanges();
+    say(gapMode ? '点击首图之后的缩略图可标为间隔原图（再次点击取消），后续配置自动顺移' : '已退出标间隔图，点缩略图可重选首图');
+  };
+  $('clear-gaps').onclick = () => {
+    gapPositions.clear();
+    gapMode = false;
+    if (synced) handSettings = true;
+    badges();
+    paint('已清除全部间隔图');
+  };
   function invalidate() {
     pending = null;
     $('review').hidden = $('save').disabled = $('send').disabled = $('export').disabled = true;
@@ -296,13 +470,12 @@ select{width:100%;padding:5px 8px;margin:2px 0;color:#182438;background:#fff}
     try { plan(); $('send').disabled = !images.length || images.some(x=>x.pending||x.conflict||!x.url); } catch {}
   }
   function close() {
-    resetSync();handCounts=false;
+    resetSync();handCounts=false;gapPositions.clear();gapMode=false;
     invalidate();
     area = base = info = images = raw = null;
     for (const id of ['grid','list','stats','summary','pid','origin','note']) $(id).replaceChildren();
-    for (const id of ['urls','shop','spu']) $(id).value = '';
-    $('a').value = 1;
-    $('b').value = 0;
+    for (const id of ['urls','shop','spu','total-count']) $(id).value = '';
+    updateGapUI(0);
     panel.hidden = true;
     $('toggle').hidden = false;
   }
@@ -313,51 +486,76 @@ select{width:100%;padding:5px 8px;margin:2px 0;color:#182438;background:#fff}
     host.hidden = !id;
   }
   function plan() {
-    const a = +$('a').value, b = +$('b').value;
-    if (![a,b].every(Number.isSafeInteger) || a < 1 || b < 0 || !$('b').value) throw Error('数量须为整数，一版至少 1 张');
-    if (!start) throw Error('请选择首张配置图');
-    if (start + a + b - 1 + Number(b > 0) > images.length) throw Error('配置图越界，请调整首图或数量');
-    return bindSlots(images.map(({url}, i) => {
-      const n = i + 1 - start;
-      const role = n < 0 ? 'original' : n < a ? 'v1' : !b || n > a+b ? 'original' : n === a ? 'gap' : 'v2';
-      return {position:i+1, url, role, number:role === 'v1' ? n+1 : role === 'v2' ? n : null};
-    }));
+    const count = readTotalCount();
+    const layout = computeLayout(start, count, gapPositions, images.length);
+    const rows = images.map(({url}, i) => ({position:i+1, url, role:'original', number:null}));
+    for (const s of layout.slots) {
+      rows[s.pos - 1].role = s.role;
+      rows[s.pos - 1].number = s.number;
+    }
+    return bindSlots(rows);
   }
   function paint(msg) {
     invalidate();
-    let rows;
-    try { rows = plan(); if (!msg) say('蓝色为一版，绿色为二版，黄色原图保留'); }
+    let rows, layout, count;
+    try {
+      count = readTotalCount();
+      layout = computeLayout(start, count, gapPositions, images.length);
+      rows = plan();
+      if (!msg) {
+        const gCount = layout.usedGaps.length;
+        say(gCount
+          ? '蓝色为配置图（' + count + ' 张），黄色为 ' + gCount + ' 张间隔原图，后续配置已自动顺移'
+          : '蓝色为配置图（' + count + ' 张），中间有分隔图可点「标间隔图」或角标跳过');
+      }
+    }
     catch(e) { if (!msg) say(e.message); }
     if (msg) say(msg);
+    updateGapUI(layout ? layout.usedGaps.length : gapPositions.size);
     const list = synced ? active() : [];
     const byPos = new Map(bindings.map(b => [b.position, b]));
     [...$('grid').children].forEach((btn,i) => {
       const r = rows?.[i], n = i+1, b = byPos.get(n);
       const isFixed = r ? !!r.protected : b?.mode === 'protect';
       const isCustom = r ? r.manualBinding === 'config' : b?.mode === 'config';
+      const isGap = r ? r.role === 'gap' : (!!start && n > start && gapPositions.has(n));
       const cid = r?.configId || b?.configId;
       const cfg = isCustom
         ? (list.find(c => c.id === cid) || synced?.configs?.find(c => c.id === cid))
         : (r?.number ? slotConfig(r) : null);
       const pulse = btn.classList.contains('pulse');
-      const cls = [isFixed ? 'fixed' : isCustom ? 'custom' : ({v1:'a',v2:'b',gap:'gap'})[r?.role] || ''];
+      const cls = [isFixed ? 'fixed' : isCustom ? 'custom' : isGap ? 'gap' : r?.role === 'v1' ? 'band-0' : ''];
       if (!$('editor').hidden && slot === n) cls.push('selected');
       if (pulse) cls.push('pulse');
       btn.className = cls.filter(Boolean).join(' ');
       const tag = btn.querySelector('.tag');
       if (isFixed || isCustom) { tag.hidden = false; tag.textContent = isFixed ? '保护' : '已改'; }
       else { tag.hidden = true; tag.textContent = ''; }
-      btn.title = isFixed ? '第 ' + n + ' 张 · 固定保护（原图不替换）' : cfg ? cfgFullLabel(cfg) : (images[i]?.url || '');
+      const pin = btn.querySelector('.gap-pin');
+      const showPin = !!start && n > start && !editing && !isFixed && !isCustom && (r?.role === 'v1' || isGap);
+      pin.hidden = !showPin;
+      if (showPin) {
+        pin.className = 'gap-pin' + (isGap ? ' is-gap' : '');
+        pin.textContent = isGap ? '×' : '隔';
+        pin.title = isGap ? '点击取消第 ' + n + ' 张间隔原图（后续前移）' : '点击将第 ' + n + ' 张标为间隔原图（后续顺移）';
+      }
+      btn.title = isFixed
+        ? '第 ' + n + ' 张 · 固定保护（原图不替换）'
+        : isGap
+          ? '第 ' + n + ' 张 · 间隔原图（跳过不替换，点击可取消）'
+          : cfg
+            ? cfgFullLabel(cfg)
+            : (images[i]?.url || '');
       btn.querySelector('.cap').textContent = isFixed
         ? '#'+n+' 固定保护'
         : isCustom
           ? '#'+n+' '+cfgThumbLabel(cfg, r?.number ?? '')
-          : n + ' · ' + (r?.number ? cfgThumbLabel(cfg, r.number) : r?.role === 'gap' ? '间隔' : n === start ? '首图' : '原图');
+          : n + ' · ' + (isGap ? '间隔' : r?.number ? cfgThumbLabel(cfg, r.number) : n === start ? '首图' : '原图');
     });
     renderChanges();
   }
   function draw() {
-    start = 0; slot = 0;
+    start = 0; slot = 0; gapMode = false; gapPositions.clear();
     $('editor').hidden=true;
     $('origin').textContent = (manual ? '校正' : images[0]?.source || '详情')+' · '+images.length+' 张';
     $('urls').value = images.map(x => x.url).join('\n');
@@ -368,14 +566,25 @@ select{width:100%;padding:5px 8px;margin:2px 0;color:#182438;background:#fff}
       img.alt = '待核对';
       img.referrerPolicy = 'no-referrer';
       if (url) img.src = url;
+      const pin = document.createElement('span');
+      pin.className = 'gap-pin';
+      pin.setAttribute('role', 'button');
+      pin.hidden = true;
+      pin.onclick = e => { e.stopPropagation(); toggleGap(i + 1); };
       const tag = document.createElement('span');
       tag.className = 'tag';
       tag.hidden = true;
       const cap = document.createElement('span');
       cap.className = 'cap';
       btn.title = url;
-      btn.append(img,tag,cap);
-      btn.onclick = () => { if(editing)return editSlot(i+1); start = i+1; paint(); };
+      btn.append(img,pin,tag,cap);
+      btn.onclick = () => {
+        if (editing) return editSlot(i + 1);
+        if (gapMode) return toggleGap(i + 1);
+        start = i + 1;
+        pruneGaps();
+        paint();
+      };
       return btn;
     }));
     paint();
@@ -394,12 +603,12 @@ select{width:100%;padding:5px 8px;margin:2px 0;color:#182438;background:#fff}
     // 以有图的有效规格值计数，多 SKU 共用一个规格值只计一次。
     const count = info.specs.filter(v => v.name && v.image).length;
     webCount=count;
-    if (initial) $('a').value = count || 1;
+    if (initial) { gapPositions.clear(); setTotalCount(webCount || 1); }
     base = next;
     $("toggle").lastChild.textContent = ' 详情定位';
     panel.hidden = false;
     $('toggle').hidden = true;
-    $('pid').textContent = '商品 ID　'+route;
+    $('pid').textContent = '链接商品 ID　'+route;
     if(initial)$('shop').value = base.shop || $('shop').value;
     // 同商品重读保留手填值，身份变化由 sync 先清空。
     $('spu').value = initial ? base.spu : $('spu').value.trim();
@@ -409,7 +618,7 @@ select{width:100%;padding:5px 8px;margin:2px 0;color:#182438;background:#fff}
     images = raw = pictures();
     draw();
     if(images.length&&!images.some(x=>x.conflict||x.pending))lookup();
-    else resetSync();
+    else { resetSync(); if(!handCounts)setTotalCount(webCount || 1); }
   }
   function checked(fn) {
     return () => {
@@ -432,9 +641,11 @@ select{width:100%;padding:5px 8px;margin:2px 0;color:#182438;background:#fff}
     $('edit').open = false;
     draw();
   });
-  for (const id of ['a','b','shop','spu','urls']) $(id).oninput = ()=>{
-    if(id==='a'||id==='b')handCounts=true;
-    if(id==='shop'||id==='spu'){resetSync();if(!handCounts)fillCounts([webCount||1,0]);}
+  for (const id of ['shop','spu','urls']) $(id).oninput = ()=>{
+    if(id==='shop'){
+      resetSync();
+      if(!handCounts)setTotalCount(webCount || 1);
+    } else if(id==='spu'&&synced) updateSummary();
     paint();
   };
   const storageKey = () => 'detail.v1.'+json([$('shop').value.trim(),route]);
@@ -446,39 +657,55 @@ select{width:100%;padding:5px 8px;margin:2px 0;color:#182438;background:#fff}
     if (images.some(x => x.conflict)) throw Error('不同装修视图图序不一致，请切换视图或校正');
     if (images.some(x => !x.url || x.pending)) throw Error('有图片未加载，请滚动加载后重新读取或校正链接');
     if ($('urls').value !== images.map(x => x.url).join('\n')) throw Error('请先应用顺序');
+    const totalMapped = readTotalCount();
+    const layout = computeLayout(start, totalMapped, gapPositions, images.length);
+    const layoutBands = layout.layoutBands;
     const detail = plan(), warnings = ['只含已加载内容，请核对总数及图序'];
     if (new Set(images.map(x => key(x.url))).size < images.length) warnings.push('存在重复图片，按位置区分');
-    if (!spu) warnings.push('SPU 缺失');
+    if (!spu) warnings.push('上市时间为空（按链接商品 ID 核对，不影响同步）');
+    else if (synced && plain(synced.spu) && spu !== plain(synced.spu)) warnings.push('上市时间与工作台不同（已按链接商品 ID 核对）');
     const ids = info.skus.map(x => x.skuId);
     if (!ids.length || ids.includes('') || new Set(ids).size !== ids.length ||
       info.skus.some(r => !r.names.length || r.names.includes('') || !r.images.length)) warnings.push('SKU 或规格图关系缺失或重复');
     if (manual) warnings.push('图序由人工校正');
-    // 上市时间保留原值，主备关系由工作台以分店、实际 SPU 和完整 SKU 核验。
+    // 上市时间仅作参考保留原值，身份核对以分店和链接商品 ID（productId）为准。
     return {schema:'doudian.detail-map.v1', shop, productId:route, spu, detected:base, ...info,
       ...(synced?{skippedConfigIds:skipped,manualBindings:bindings}:{}),
-      detailSource:manual ? '校正' : images[0]?.source, start, counts:[+$('a').value,+$('b').value], manual, detail, warnings};
+      detailSource:manual ? '校正' : images[0]?.source, start, counts:[totalMapped,0], layoutBands, manual, detail, warnings};
   }
   $('restore').onclick = checked(() => {
     invalidate();
     const saved = JSON.parse(GM_getValue(storageKey(),'null'));
     if (!saved || saved.shop !== $('shop').value.trim() || saved.productId !== route) throw Error('当前店铺商品无记录');
     if (json(saved.detail.map(x => key(x.url))) !== json(images.map(x => key(x.url)))) throw Error('图序与记录不一致，请先校正');
-    [$('a').value,$('b').value] = saved.counts;
-    handCounts=true;
+    const restored = restoreTotalAndGaps(saved, saved.start);
+    if (!restored) throw Error('已存定位格式无效');
     start = saved.start;
+    setTotalCount(restored.total);
+    gapPositions = restored.gaps;
+    gapMode = false;
+    handCounts = true;
     paint();
   });
   $('preview').onclick = checked(() => {
     invalidate();
     pending = snapshot();
     const p = pending;
-    $('summary').textContent = [p.shop+' · '+route+' · '+(p.spu ? '上市时间 SPU '+p.spu : '上市时间为空'), '共 '+images.length+' 张 / '+info.skus.length+' 个 SKU',
+    const wbSpu = plain(synced?.spu);
+    const spuLine = p.spu
+      ? '上市时间（参考）：'+p.spu+(wbSpu && p.spu !== wbSpu
+        ? '（与工作台不同，已按链接核对）'
+        : !wbSpu && p.spu !== route
+          ? '（与链接 ID 不同，以链接核对为准）'
+          : '')
+      : '上市时间（参考）：为空（按链接核对）';
+    $('summary').textContent = [p.shop+' · 链接商品 ID '+route, spuLine, '共 '+images.length+' 张 / '+info.skus.length+' 个 SKU',
       ...p.detail.filter(x => x.role !== 'original').map(x => {
         const cfg = slotConfig(x);
         return '第 '+x.position+' 张 → '+(x.protected
           ? '固定保护（原图不替换）'
           : x.number
-            ? (x.role==='v1'?'一版':'二版')+' '+(cfg ? cfgFullLabel(cfg) : '配置'+x.number)+(x.manualBinding==='config' ? '（手工）' : '')
+            ? (cfg ? cfgFullLabel(cfg) : '配置'+x.number)+(x.manualBinding==='config' ? '（手工）' : '')
             : '保留间隔图');
       })].join('\n');
     say(p.warnings.join('。'));
@@ -500,7 +727,8 @@ select{width:100%;padding:5px 8px;margin:2px 0;color:#182438;background:#fff}
   // 每次重读和切换身份都使旧请求失效。同步结果只存在于当前商品面板。
   let epoch=0, synced=null, skipped=[], bindings=[], editing=false, slot=0;
   let handCounts=false, handSettings=false, webCount=0;
-  const active=()=>versionGroups(synced.configs.filter(c=>!skipped.includes(c.id))).flatMap(g=>g.items);
+  // 严格保持工作台原配置顺序，严禁按版本重排。
+  const active=()=>synced.configs.filter(c=>!skipped.includes(c.id));
   const isNoSkuUpgradePack=c=>!c.hasSku&&/颜值|升级包/.test(c.name||'');
   function cfgFullLabel(c){
     if(!c)return '';
@@ -516,19 +744,82 @@ select{width:100%;padding:5px 8px;margin:2px 0;color:#182438;background:#fff}
     const dup=ver&&synced?.configs?.some(x=>x.id!==c.id&&plain(x.name)===name&&plain(x.version)!==ver);
     return dup?name+'·'+ver:name;
   }
-  function versionGroups(list){
-    const map=new Map();
-    for(const c of list){
-      const vi=Number.isInteger(c.versionIndex)?c.versionIndex:0;
-      if(!map.has(vi))map.set(vi,[]);
-      map.get(vi).push(c);
+  function configVersionMeta(c,v=synced){
+    const vi=Number.isInteger(c?.versionIndex)?c.versionIndex:0;
+    const vNames=Array.isArray(v?.versions)?v.versions:[];
+    const allConfigs=Array.isArray(v?.configs)?v.configs:[];
+    const distinctKeys=new Set(allConfigs.map(x=>{
+      const xVi=Number.isInteger(x?.versionIndex)?x.versionIndex:0;
+      const exp=plain(x?.version)||plain(vNames[xVi]);
+      return exp?'name:'+exp:'vi:'+xVi;
+    }));
+    const totalVers=Math.max(vNames.length,distinctKeys.size);
+    const explicit=plain(c?.version)||plain(vNames[vi]);
+    const fallback=totalVers<=1?'未分版':(vi===0?'一版':vi===1?'二版':'第 '+(vi+1)+' 版');
+    const name=explicit||fallback;
+    const key=explicit?'name:'+explicit:'vi:'+vi;
+    return {versionIndex:vi,name,key};
+  }
+  function versionRuns(list,v=synced){
+    const runs=[];
+    for(const c of list||[]){
+      const meta=configVersionMeta(c,v);
+      const prev=runs[runs.length-1];
+      if(prev&&prev.key===meta.key){
+        prev.items.push(c);
+      }else{
+        runs.push({runIndex:runs.length,versionIndex:meta.versionIndex,key:meta.key,name:meta.name,items:[c]});
+      }
     }
-    return [...map.keys()].sort((a,b)=>a-b).map(vi=>{
-      const items=map.get(vi);
-      const vers=[...new Set(items.map(c=>plain(c.version)).filter(Boolean))];
-      const base=vi===0?'一版':vi===1?'二版':'第 '+(vi+1)+' 版';
-      return {versionIndex:vi,title:(vers.length===1?base+' · '+vers[0]:base)+'（'+items.length+' 套）',items};
-    });
+    return runs.map(r=>({...r,title:r.name+'（'+r.items.length+' 套）'}));
+  }
+  function syncedRunDescriptors(v,skipIds=[]){
+    const skipSet=new Set(skipIds||[]);
+    const configs=Array.isArray(v?.configs)?v.configs:[];
+    const rawRuns=Array.isArray(v?.versionRuns)?v.versionRuns:null;
+    const validRaw=rawRuns&&rawRuns.length&&rawRuns.every(r=>r&&Number.isSafeInteger(r.count)&&r.count>0);
+    const rawSum=validRaw?rawRuns.reduce((s,r)=>s+r.count,0):0;
+    let desc=null;
+    if(validRaw&&rawSum===configs.length){
+      let offset=0;
+      desc=rawRuns.map((r,runIndex)=>{
+        const items=configs.slice(offset,offset+r.count);
+        offset+=r.count;
+        const meta=configVersionMeta(items[0],v);
+        const label=plain(r.version)||plain(r.name)||plain(r.label)||meta.name;
+        const key=label?'name:'+label:meta.key;
+        return {
+          runIndex,versionIndex:Number.isInteger(r.versionIndex)?r.versionIndex:meta.versionIndex,
+          key,label,title:label+'（'+items.length+' 套）',
+          totalCount:items.length,activeCount:items.filter(c=>!skipSet.has(c.id)).length,items
+        };
+      });
+    }else if(validRaw){
+      const activeConfigs=configs.filter(c=>!skipSet.has(c.id));
+      if(rawSum===activeConfigs.length){
+        let offset=0;
+        desc=rawRuns.map((r,runIndex)=>{
+          const items=activeConfigs.slice(offset,offset+r.count);
+          offset+=r.count;
+          const meta=configVersionMeta(items[0],v);
+          const label=plain(r.version)||plain(r.name)||plain(r.label)||meta.name;
+          const key=label?'name:'+label:meta.key;
+          return {
+            runIndex,versionIndex:Number.isInteger(r.versionIndex)?r.versionIndex:meta.versionIndex,
+            key,label,title:label+'（'+items.length+' 套）',
+            totalCount:items.length,activeCount:items.length,items
+          };
+        });
+      }
+    }
+    if(!desc){
+      desc=versionRuns(configs,v).map(r=>({
+        runIndex:r.runIndex,versionIndex:r.versionIndex,key:r.key,label:r.name,title:r.title,
+        totalCount:r.items.length,activeCount:r.items.filter(c=>!skipSet.has(c.id)).length,items:r.items
+      }));
+    }
+    const interleaved=new Set(desc.map(d=>d.key)).size<desc.length;
+    return Object.assign(desc,{interleaved});
   }
   function safeAutoSkips(v){
     if(!v?.configs?.length)return [];
@@ -552,16 +843,35 @@ select{width:100%;padding:5px 8px;margin:2px 0;color:#182438;background:#fff}
     $('skip-num').textContent=skipped.length;
     $('bind-num').textContent=bindings.length;
     $('bind').setAttribute('aria-pressed',String(editing));
+    $('gap-btn').setAttribute('aria-pressed',String(gapMode));
   }
   function updateSummary(){
     const list=active();
+    const pageSpu=$('spu').value.trim(),wbSpu=plain(synced?.spu);
+    const spuNote=pageSpu&&wbSpu&&pageSpu!==wbSpu?' · 上市时间不同（已按链接核对）':'';
     $('sync-info').className='good';
     $('sync-info').textContent='已同步 · '+synced.productName+' · 参与 '+list.length+' 套'+
-      (synced.savedMap.exists?' · 已存定位':'')+(list.length!==webCount?' · 网页 '+webCount+' 套，请核对':'');
+      (synced.savedMap.exists?' · 已存定位':'')+(list.length!==webCount?' · 网页 '+webCount+' 套，请核对':'')+spuNote;
     badges();
   }
-  function fillCounts(counts){
-    if(!handCounts&&counts[0]>0)[$('a').value,$('b').value]=counts;
+  function applySyncedTotalAndGaps(v){
+    if(handCounts)return;
+    const saved=v.savedMap;
+    if(saved.exists){
+      const restored=restoreTotalAndGaps(saved, start||saved.start);
+      if(restored){
+        setTotalCount(restored.total);
+        gapPositions=restored.gaps;
+        return;
+      }
+    }
+    setTotalCount(active().length);
+    if(v.preset&&start){
+      const presetRestored=restoreTotalAndGaps(v.preset, start);
+      gapPositions=presetRestored?presetRestored.gaps:new Set();
+    }else{
+      gapPositions.clear();
+    }
   }
   function lookup(){
     const old=binding(),match=/^(\d{4,5}):([a-f0-9]{32,128})$/.exec(old.code);
@@ -569,7 +879,11 @@ select{width:100%;padding:5px 8px;margin:2px 0;color:#182438;background:#fff}
     const current=()=>ticket===epoch&&!sending&&product()===id&&base&&json(identity())===json(base)&&json(binding())===json(old);
     const fallback=reason=>{
       if(!current())return;
-      if(!handSettings){resetSync(reason);fillCounts([webCount||1,0]);paint();}
+      if(!handSettings){
+        resetSync(reason);
+        if(!handCounts)setTotalCount(webCount || 1);
+        paint();
+      }
       else{$('sync-info').className='';$('sync-info').textContent=(reason||'同步不可用')+' · 已保留手动设置';}
     };
     if(!match||+match[1]<1024||+match[1]>65535||!old.uid||!old.version||!shop||typeof GM_xmlhttpRequest!=='function')return fallback();
@@ -595,11 +909,10 @@ select{width:100%;padding:5px 8px;margin:2px 0;color:#182438;background:#fff}
           }
           if(v.status==='unmatched')return fallback('未同步 · 工作台未找到该商品（请核对 SPU/店铺）');
           if(v.status==='ambiguous')return fallback('未同步 · 工作台匹配到多条商品（请进工作台核对）');
-          if(spu&&v.spu!==spu)return fallback('未同步 · 页面 SPU 与工作台不一致');
           if(v.status!=='unique'||!v.configs?.length||!v.savedMap)return fallback('未同步 · 工作台返回数据不完整');
           if(handSettings&&json(synced?.configs)!==json(v.configs))return fallback();
           synced=v;
-          const saved=v.savedMap,settings=saved.exists?saved:v.preset;
+          const saved=v.savedMap;
           if(!handSettings){
             if(saved.exists){
               skipped=saved.skippedConfigIds||[];
@@ -613,9 +926,8 @@ select{width:100%;padding:5px 8px;margin:2px 0;color:#182438;background:#fff}
             }
             bindings=saved.manualBindings||[];
             if(saved.exists&&!start&&saved.start<=images.length)start=saved.start;
+            applySyncedTotalAndGaps(v);
           }
-          if(!handSettings&&(saved.exists||active().length===webCount))fillCounts(settings?.counts||v.counts);
-          else if(!handSettings)fillCounts([webCount||1,0]);
           updateSummary();paint();
         }});
     }catch{fallback();}
@@ -623,10 +935,13 @@ select{width:100%;padding:5px 8px;margin:2px 0;color:#182438;background:#fff}
   $('refresh').onclick=checked(lookup);
   function connected(){if(!synced)say('请先绑定工作台并刷新同步');return !!synced;}
   function renderOptions(){
-    $('options').replaceChildren(...versionGroups(synced.configs).map(g=>{
+    const runs=syncedRunDescriptors(synced,[]);
+    const unit=runs.interleaved?'整段':'整版';
+    $('options').replaceChildren(...runs.map(g=>{
       const box=document.createElement('div');
       box.className='skip-group';
       box.dataset.versionIndex=String(g.versionIndex);
+      box.dataset.runIndex=String(g.runIndex);
       const head=document.createElement('div');
       head.className='skip-ghead';
       const title=document.createElement('strong');
@@ -636,7 +951,7 @@ select{width:100%;padding:5px 8px;margin:2px 0;color:#182438;background:#fff}
       gbtn.type='button';
       const allOff=g.items.every(c=>skipped.includes(c.id));
       gbtn.className='skip-gbtn'+(allOff?' restore':'');
-      gbtn.textContent=allOff?'恢复整版':'跳过整版';
+      gbtn.textContent=allOff?'恢复'+unit:'跳过'+unit;
       gbtn.onclick=()=>{
         const ids=g.items.map(c=>c.id);
         const idSet=new Set(ids);
@@ -671,11 +986,11 @@ select{width:100%;padding:5px 8px;margin:2px 0;color:#182438;background:#fff}
     if(next.length>=synced.configs.length)return say('至少保留一套参与配置');
     if(bindings.some(b=>next.includes(b.configId)))return say('请先恢复已绑定配置的顺位');
     skipped=next;handSettings=true;handCounts=false;
-    const list=active(),a=list.filter(c=>c.versionIndex===0).length;
-    fillCounts(a?[a,list.length-a]:[list.length,0]);
+    setTotalCount(active().length);
+    pruneGaps();
     renderOptions();updateSummary();paint();
   }
-  $('skip').onclick=()=>{if(connected()){$('editor').hidden=true;$('skips').hidden=false;renderOptions();}};
+  $('skip').onclick=()=>{if(connected()){gapMode=false;editing=false;slot=0;$('editor').hidden=true;$('skips').hidden=false;badges();markSelected();renderOptions();}};
   $('empty').onclick=()=>{
     if(!connected())return;
     const ids=safeAutoSkips(synced);
@@ -724,7 +1039,7 @@ select{width:100%;padding:5px 8px;margin:2px 0;color:#182438;background:#fff}
   }
   function focusSlot(position){
     if(!connected())return;
-    editing=true; badges();
+    gapMode=false; editing=true; badges();
     const btn=$('grid').children[position-1];
     if(btn){
       btn.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
@@ -738,16 +1053,17 @@ select{width:100%;padding:5px 8px;margin:2px 0;color:#182438;background:#fff}
   $('bind').onclick=()=>{
     if(!connected())return;
     editing=!editing;
+    if(editing)gapMode=false;
     if(!editing){$('editor').hidden=true;slot=0;}
     $('skips').hidden=true;badges();markSelected();renderChanges();
-    say(editing?'点缩略图指定配置或保护原图':'点缩略图选择首图');
+    paint(editing?'点缩略图指定配置或保护原图':'点缩略图选择首图');
   };
   function editSlot(position){
     slot=position;$('skips').hidden=true;$('editor').hidden=false;
     $('slot').textContent='第 '+position+' 张';
     const b=bindings.find(x=>x.position===position);
     const nodes=[new Option('顺位自动','auto'),new Option('固定保护（原图不替换）','protect')];
-    for(const g of versionGroups(active())){
+    for(const g of versionRuns(active())){
       const og=document.createElement('optgroup');
       og.label=g.title;
       for(const c of g.items){
@@ -764,10 +1080,12 @@ select{width:100%;padding:5px 8px;margin:2px 0;color:#182438;background:#fff}
     if(!slot||!synced)return;
     let msg='';
     if(value==='protect'){
+      gapPositions.delete(slot);
       bindings=bindings.filter(b=>b.position!==slot);
       bindings.push({position:slot,mode:'protect'});
       msg='已将 #'+slot+' 设为固定保护';
     }else if(value.startsWith('config:')){
+      gapPositions.delete(slot);
       const cid=value.slice(7);
       const prev=bindings.find(b=>b.position!==slot&&b.configId===cid);
       bindings=bindings.filter(b=>b.position!==slot&&b.configId!==cid);
@@ -791,22 +1109,25 @@ select{width:100%;padding:5px 8px;margin:2px 0;color:#182438;background:#fff}
     if(!$('editor').hidden&&slot)editSlot(slot);
     paint('已全部恢复顺位自动');
   };
-  // 与工作台按版本、版内顺序一致。移到指定图的配置释放原槽，保护图永不占用配置。
+  // 版本仅用于定位辅助；保存与回传时所有配置槽位统一为 role: 'v1'，不区分版本。
   function bindSlots(rows){
-    if(!bindings.length)return rows;
+    if(!synced)return rows;
     const list=active();
+    if(!bindings.length){
+      return rows.map(r=>r.number!=null?{...r,role:'v1',configId:list[r.number-1]?.id??null}:r);
+    }
     if(bindings.some(b=>b.position>rows.length||b.mode==='config'&&!list.some(c=>c.id===b.configId)))throw Error('绑定已失效，请核对图序');
     return rows.map(r=>{
       const b=bindings.find(x=>x.position===r.position);
       const empty={...r,number:null,configId:null,manualBinding:b?.mode||null,protected:b?.mode==='protect'};
       if(b?.mode==='config'){
         const index=list.findIndex(c=>c.id===b.configId);
-        return {...empty,role:list[index].versionIndex?'v2':'v1',number:index+1,configId:b.configId};
+        return {...empty,role:'v1',number:index+1,configId:b.configId};
       }
       if(b)return {...empty,role:empty.protected?'protected':'original'};
       if(!r.number)return empty;
       const id=list[r.number-1]?.id;
-      return !id||bindings.some(x=>x.configId===id)?{...empty,role:'original'}:{...empty,number:r.number,configId:id};
+      return !id||bindings.some(x=>x.configId===id)?{...empty,role:'original'}:{...empty,role:'v1',number:r.number,configId:id};
     });
   }
   const parseJsonSafe = text => {
